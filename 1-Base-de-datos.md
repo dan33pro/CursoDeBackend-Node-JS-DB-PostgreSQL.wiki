@@ -109,3 +109,43 @@ Esta configuración define la versión del `yml` con el que se va a configurar, 
 ```bash
 docker-compose up -d postgres
 ```
+
+### Configuración de WSL
+
+Si ya tenías WSL instalado y tienes problemas con la versión del distro de alguna de tus distribuciones de linux, puedes seguir estos pasos
+
+1. Asegúrate de tener actualizada tu distribución de WSL, desde `PowerShell`
+
+```bash
+wsl --update
+```
+
+2. Reinicia tu WSL
+
+```bash
+wsl --shutdown
+```
+
+3. Cambia la versión de WSL para las futuras distribuciones de linux
+
+```bash
+wsl --set-default-version 2
+```
+
+4. Para las que tenias instaladas previamente, puedes listarlas y ver la versión de WSL de cada una con
+
+```bash
+wsl -l -v
+```
+
+5. Si deseas cambiar la versión de alguna de tus distribuciones previas puedes usar
+
+```bash
+wsl --set-version nombreDeLaDistribución numeroDeWSLqueQuieres
+```
+
+ejemplo
+
+```bash
+wsl --set-version Ubuntu-22.04 2
+```
