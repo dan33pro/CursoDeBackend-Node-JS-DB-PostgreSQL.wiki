@@ -16,6 +16,46 @@ Luego en la sección “Resources > WSL Integration”, asegurarate que la opci�
 
 Puedes ver más detalles de Docker con WLS 👉 [Docker Desktop WSL 2 backend](https://docs.docker.com/desktop/windows/wsl/)
 
+#### Configuración de WSL
+
+Si ya tenías WSL instalado y tienes problemas con la versión del distro de alguna de tus distribuciones de linux, puedes seguir estos pasos
+
+1. Asegúrate de tener actualizada tu distribución de WSL, desde `PowerShell`
+
+```bash
+wsl --update
+```
+
+2. Reinicia tu WSL
+
+```bash
+wsl --shutdown
+```
+
+3. Cambia la versión de WSL para las futuras distribuciones de linux
+
+```bash
+wsl --set-default-version 2
+```
+
+4. Para las que tenias instaladas previamente, puedes listarlas y ver la versión de WSL de cada una con
+
+```bash
+wsl -l -v
+```
+
+5. Si deseas cambiar la versión de alguna de tus distribuciones previas puedes usar
+
+```bash
+wsl --set-version nombreDeLaDistribución numeroDeWSLqueQuieres
+```
+
+ejemplo
+
+```bash
+wsl --set-version Ubuntu-22.04 2
+```
+
 ### Instalación en Windows
 
 Cuando ya tienes instalado Docker Desktop dentro de tus programas, una de las cosas que debes tener en cuenta en la instalación con Windows es que debes contar con Windows 10 de 64 Bits o superior y debes habilitar el [Hyper-V](https://docs.docker.com/desktop/install/windows-install/#system-requirements) de Windows.
@@ -92,7 +132,7 @@ version: '3.3'
 services:
   postgres:
     image: postgres:13
-    eviroment:
+    environment:
       - POSTGRES_DB=ReactShop
       - POSTGRES_USER=daniel
       - POSTGRES_PASSWORD=admin123
@@ -110,42 +150,42 @@ Esta configuración define la versión del `yml` con el que se va a configurar, 
 docker-compose up -d postgres
 ```
 
-### Configuración de WSL
+> up de levantar y -d para enviar a segundo plano y por ultimo el nombre del servicio.
 
-Si ya tenías WSL instalado y tienes problemas con la versión del distro de alguna de tus distribuciones de linux, puedes seguir estos pasos
-
-1. Asegúrate de tener actualizada tu distribución de WSL, desde `PowerShell`
+3. Para revisar si ya esta corriendo podemos usar el comando:
 
 ```bash
-wsl --update
+docker-compose ps
 ```
 
-2. Reinicia tu WSL
+4. Para bajar todos los dockers o uno usamos: `docker-compose down` ó `docker-compose down nombreDelDocker`
+5. Ahora necesitamos agregarle un volumen a nuestro contenedor, por defecto los contenedores no tiene estado, así que tan ponto bajas el contenedor la información se pierde, así que para persistir la información necesitamos este paso:
+
+En nuestro `.yml` vamos a agregar `volumes` 
+
+```yml
+version: '3.3'
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=ReactShop
+      - POSTGRES_USER=daniel
+      - POSTGRES_PASSWORD=admin123
+    ports:
+      - 5432:5432
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+```
+
+> Por defecto en `Postgres` la información se guarda en `/var/lib/postgresql/data`, pero esto puede variar dependiendo el gestor de bases de datos que usemos.
+
+Con esto la información va a persistir en un directorio `postgres_data`, lo creamos y añadimos su nombre en nuestro `.gitignore`, puedes revisar la configuración de tus contenedores en [este sitio](https://hub.docker.com/).
+
+6. Por ultimo volvemos a levantar nuestro servcio:
 
 ```bash
-wsl --shutdown
+docker-compose up -d postgres
 ```
-
-3. Cambia la versión de WSL para las futuras distribuciones de linux
-
-```bash
-wsl --set-default-version 2
-```
-
-4. Para las que tenias instaladas previamente, puedes listarlas y ver la versión de WSL de cada una con
-
-```bash
-wsl -l -v
-```
-
-5. Si deseas cambiar la versión de alguna de tus distribuciones previas puedes usar
-
-```bash
-wsl --set-version nombreDeLaDistribución numeroDeWSLqueQuieres
-```
-
-ejemplo
-
-```bash
-wsl --set-version Ubuntu-22.04 2
-```
+  
