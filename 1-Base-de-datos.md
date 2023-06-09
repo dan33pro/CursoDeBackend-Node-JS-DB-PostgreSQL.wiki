@@ -189,3 +189,125 @@ Con esto la información va a persistir en un directorio `postgres_data`, lo cre
 docker-compose up -d postgres
 ```
   
+7. Adicional podrías trabajar con variables de entorno, para esto nuestro `.yml` quedaría así:
+
+```yml
+version: '3.3'
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - 5432:5432
+    volumes:
+      - ./postgres_data:/var/lib/postgres/data
+```
+
+> No olvides añadir tus variables en un archivo `.env`
+
+## Explorando Postgres: interfaces gráficas vs. terminal
+
+En primera instancia vamos a revisarlo vía terminal:
+
+1. Para conectarnos a el contenedor vía terminal, corremos: 
+```bash
+docker-compose exec postgres bash
+```
+
+2. Ahora podemos conectarnos con nuestra base de datos corriendo
+
+```bash
+psql -h localhost -d db_name -U db_user
+```
+
+Y verificamos con ele comando `\d+` que nos muestra la estructura de la DB, en este caso `Did not find any relations.`
+
+> Desde aquí puedes gestionar tu DB, para salir de la BD corremos `\q` y para salir del contenedor `exit`.
+
+Ahora vamos a revisarlo vía interfaz gráfica:
+
+1. Vamos a usar `pgadmin` para nuestro caso vamos a definir un nuevo servicio en nuestro `.yml`:
+
+```yml
+version: '3.3'
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - 5432:5432
+    volumes:
+      - ./postgres_data:/var/lib/postgres/data
+  
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@mail.com
+      - PGADMIN_DEFAULT_PASSWORD=root
+    ports:
+      - 5050:80
+```
+
+Con variables de entorno:
+
+```yml
+version: '3.3'
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - 5432:5432
+    volumes:
+      - ./postgres_data:/var/lib/postgres/data
+  
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - 5050:80
+```
+
+> No olvides agragar las variables en el `.env`
+
+2. Y corremos nuestro servicio desde la terminal:
+
+```bash
+docker-compose up -d pgadmin
+```
+
+3. Ahora vamos a nuestra interfaz web en nuestro navegador `http://localhost:5050/` y iniciamos sesión con nuestras credenciales.
+4. Agregamos un server a nuestro group server, con el nombre en su general y en conection con (ip del servidor, puerto, nombre de la DB, usuario y password), así como otra configuración que deseemos:
+
+> Para saber la ip de nuestro docker vamos a correr `docker ps`, seleccionamos el id de nuestro `CONTAINER ID`, luego corremos `docker inspect nuestroID` y  veremos nuestro `IPAddress`, esta es la que registraremos en nuestra interfaz de pgadmin, junto con las credenciales de nuestro servicio de postgres.
+
+5. Una buena practica es que en nuestro server de pgadmin, en lugar de poner la ip del contenedor poner el nombre del servicio que agregamos en nuestro `.yml`, ya que la ip varia cada vez que el contenedor se destruye.  
+
+### Estructura de la DB
+
+1. Seleccionamos nuestra base de datos en la interfaz de pgadmin y con la herramienta `Query tool` vamos a crear nuestra primera tabla:
+
+```sql
+CREATE TABLE tasks (
+	id serial PRIMARY KEY,
+	title VARCHAR ( 250 ) NOT NULL,
+	completed boolean DEFAULT false
+);
+```
+
+Al correr nuesra declaración sql con el botón de play, veremos que en nuestra DB ya se habrá creado esta tabla.
+
